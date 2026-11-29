@@ -52,7 +52,7 @@ They are off now and the nightly backup takes the snapshot instead (`backup/back
 
 Rollback material kept: the Postgres 17 volume `localinfra_postgres_data` on the Pi, and on the
 Mac (git-ignored) `backups-local/pre-upgrade-2026-11-26/` (Redis data, Garage metadata, role and
-database lists) and `.env.bak-2026-11-26`.
+database lists) and `.env.bak-2026-11-26`. All deleted on 2026-11-29 (see "Still to do").
 
 ## What we found
 
@@ -139,8 +139,16 @@ apps first: test yarg-aggregator's queues with the stricter user before changing
 
 ## Still to do
 
-- After a few days without problems: delete `localinfra_postgres_data` and the old images
-  (README runbook step 9), then the Mac rollback files above. Until then no `docker volume prune`,
-  `docker system prune --volumes` or `docker compose down -v` on the Pi.
-- Update Container Health to 1.7.1 in the Umbrel UI.
-- Mac dev stack: start the local Postgres once with `PG_ALLOW_INIT=1`, or restore the dev data.
+- Mac dev stack: start the local Postgres once with `PG_ALLOW_INIT=1`, or restore the dev data,
+  then remove the old local Postgres 17 volume (`desktop-linux` context).
+
+Done on 2026-11-29, after 3 days with all containers healthy, Postgres 18.7 and three good nightly
+backups (Postgres, Home Assistant, Garage):
+
+- Deleted the Postgres 17 volume `localinfra_postgres_data` (206 MB) on the Pi. There is no way
+  back to 17 now except restoring a nightly dump.
+- The old images (`postgres:17-alpine`, `localinfra-backup:17`, `localinfra-redis:7.4`,
+  `localinfra-s3:v2.4.1`, `localinfra-llm:0.35.1`) were already gone from the Pi.
+- Pruned the Pi build cache (`docker builder prune -f`, 3.08 GB).
+- Deleted the Mac rollback files `backups-local/pre-upgrade-2026-11-26/` and `.env.bak-2026-11-26`.
+- Container Health 1.7.1 was already installed on the Pi.
