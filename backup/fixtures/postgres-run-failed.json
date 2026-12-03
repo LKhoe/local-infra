@@ -1,0 +1,1 @@
+{"job":"postgres","ok":false,"started":1796281200,"finished":1796281205,"error":"failed while dumping my_recipes","set":"","bytes":0,"files":[],"schedule":"0 4 * * *","keepDays":7,"keepMonths":6,"daily":7,"monthly":3}

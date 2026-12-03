@@ -75,6 +75,7 @@ Copy from `templates/app/` into the app repo and replace `myapp` / `30XX`:
 | `app/api/health/route.ts` | same path | add the app's other dependencies |
 | `lib/metrics/`, `components/metrics.tsx`, `app/api/metrics/route.ts` | same paths | optional, anonymous usage metrics: add `<Metrics />` to the root layout and `onRequestError` to `instrumentation.ts` |
 | `.env.example` | repo root | the app's own settings |
+| — (`localinfra.json`) | repo root, copied next to `package.json` in the image | optional: the app's integrations (sign-in, Alexa skill, APIs) for the Container Health page. Format: the top of `localinfra-health/src/manifest.mjs`; the Dockerfile's `COPY ... localinfra.json` line |
 
 `.gitignore` must contain:
 
