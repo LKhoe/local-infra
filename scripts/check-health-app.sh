@@ -15,6 +15,10 @@ fail() { printf '\033[31m✘ %s\033[0m\n' "$*" >&2; exit 1; }
 ok() { printf '\033[32m✔\033[0m %s\n' "$*"; }
 
 [[ -f "$TEMPLATE" ]] || fail "$TEMPLATE missing"
+node "$APP_DIR/../scripts/build-health.mjs" --check || fail "server.mjs.template is not a fresh build of localinfra-health/src"
+ok "server.mjs.template matches localinfra-health/src"
+node --test "$APP_DIR/test.mjs" >/dev/null 2>&1 || { node --test "$APP_DIR/test.mjs" 2>&1 | tail -30; fail "tests failed (node --test localinfra-health/test.mjs)"; }
+ok "tests pass"
 [[ ! -e "$APP_DIR/server.mjs" ]] || fail "localinfra-health/server.mjs must not exist: updates would never refresh it (keep only server.mjs.template)"
 
 if grep -n '\$' "$TEMPLATE"; then

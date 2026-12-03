@@ -34,8 +34,9 @@ local-infra/
   templates/app/                compose, deploy.sh, Dockerfile, health route to copy into an app
   DEPLOYING-APPS.md             the standard way to deploy an app on the Pi (start here)
   scripts/check-health-app.sh   checks the Container Health app before a release
+  scripts/build-health.mjs      joins localinfra-health/src into its single shipped server.mjs.template
   umbrel-app-store.yml          makes this repo an umbrelOS community app store
-  localinfra-health/            the "Container Health" umbrelOS app
+  localinfra-health/            the "Container Health" umbrelOS app (src/ = the code, test.mjs)
 ```
 
 Everything is deployed **from the Mac** through a Docker context named `umbrel`, so
@@ -471,7 +472,7 @@ The status page refreshes every 15 seconds (only while it's visible) and shows:
 - **Update banner**: when Docker Hub has a newer `cloudflare/cloudflared` release than the
   tunnel's `CLOUDFLARED_VERSION`, with the line to put in `.env` and `./deploy.sh tunnel`. The
   version chip in Projects gets an arrow linking to the release notes. More pinned images can
-  be added to `UPDATE_CHECKS` in `server.mjs.template`.
+  be added to `UPDATE_CHECKS` in `localinfra-health/src/updates.mjs`.
 - **Resource map**: which apps use which local-infra resource (Postgres, Redis, S3, the LLM
   gateway, the Cloudflare tunnel), read from the networks each container joins. local-infra's own
   containers (like `localinfra-backup`, on the Postgres network to dump it) are left out. Hover a node to highlight its
@@ -499,9 +500,13 @@ The status page refreshes every 15 seconds (only while it's visible) and shows:
   `ping_group_range` allows it); if ICMP gets no replies it falls back to the HTTPS round trip. Apps on the Pi share the line, so it reads lower while they are busy.
 - **Integrations**: each service with its real logo (Google sign-in, Alexa skills with
   Echo Show screens, Spotify, YouTube Music, Apple, Last.fm, Web Push, SerpApi, data sources), with
-  the env keys and OAuth redirect URIs. It's a list kept in `server.mjs.template` (`INTEGRATIONS`,
-  `ALEXA_SKILLS`): update it when an app gains or drops one. The page never reads an app's
-  environment, so it can't tell which keys are set.
+  the env keys and OAuth redirect URIs. Each app describes its own in an **app manifest**, a
+  `localinfra.json` next to its `package.json` (the container's working directory), read once per
+  container through `/archive`. Format and rules: the top of `localinfra-health/src/manifest.mjs`.
+  The file comes from another container, so it is checked like any input (32 KB, length caps,
+  icons and colours from fixed lists, `https` links only) and everything is escaped on the page.
+  An app without one simply isn't listed. The page never reads an app's environment, so it
+  can't tell which keys are set.
 - **Guides**: adding a Cloudflare tunnel route, a Google OAuth client and an Alexa skill, with the values for the
   chosen app and your domain filled in (for Alexa: the app's endpoint path, Echo Show screens and permissions).
 
@@ -517,7 +522,7 @@ apps carry the compose working dir `/opt/umbreld/...`). New projects show up on 
 own. Hide a one-off container with the label `localinfra.health.hide=true`.
 
 It is two containers. `server` is the stock `node:26-alpine` image running
-`localinfra-health/server.mjs.template`, non-root, read-only filesystem, no
+`localinfra-health/server.mjs.template` (built from `localinfra-health/src`, see below), non-root, read-only filesystem, no
 capabilities, 128 MB memory limit, and **no Docker socket**: a read-only mount doesn't restrict the
 Docker API, so code running in it could otherwise control the host. The socket goes to
 `socket-proxy` ([wollomatic/socket-proxy](https://github.com/wollomatic/socket-proxy), pinned by
@@ -529,7 +534,7 @@ variable (local tests) it reads the unix socket directly. To change what `server
 edit the `-allowGET` regex in `localinfra-health/docker-compose.yml`. `server` only calls `GET /containers/json` and, while the status page is open,
 `GET /containers/<id>/stats` (one-shot, cached 10 seconds) for the memory readings, and once
 per container `GET /containers/<id>/json` + `/archive` to read the `version` of the
-`package.json` in its working directory (images not tagged `:latest` show their tag instead,
+`package.json` in its working directory and the app manifest (`localinfra.json`) next to it (images not tagged `:latest` show their tag instead,
 and an `org.opencontainers.image.version` label wins over both). `/archive` also reads the
 backup status files of `localinfra-backup` and the metrics summary of `localinfra-metrics` (each
 cached 1 minute); never a container's environment.
@@ -544,6 +549,21 @@ Docker Hub. The brand logos are inline SVG (Simple Icons, CC0), not fetched.
 3. Home screen → right-click (or long-press) → **Edit widgets** → pick the
    Container Health widgets you want. umbrelOS allows 3 widgets in total.
 
+### Change it
+
+The code is the modules in `localinfra-health/src` (Docker reads, containers, versions, backups,
+metrics, speed test, icons, app manifests, the page under `src/page/`, and `server.mjs`, whose
+`createHealth(config)` wires them up). umbrelOS needs one file, so `scripts/build-health.mjs`
+joins them into `server.mjs.template`; commit both.
+
+```bash
+node scripts/build-health.mjs            # after editing src/
+node --test localinfra-health/test.mjs   # fake Docker API (fake-docker.mjs), no network
+```
+
+The tests check the backup card against `backup/fixtures/` (the shape `backup/status.sh` writes)
+and that every Docker call fits the socket proxy's `-allowGET`.
+
 ### Release a new version
 
 ```bash
@@ -551,8 +571,11 @@ Docker Hub. The brand logos are inline SVG (Simple Icons, CC0), not fetched.
 ./deploy.sh --health
 ```
 
-It runs `scripts/check-health-app.sh` (no "$" in the template, renders unchanged, valid JS),
-refuses uncommitted changes in `localinfra-health/` or a change without a version bump, shows
+It runs `scripts/check-health-app.sh` (the template is a fresh build of `src/`, tests pass, no "$"
+in the template, renders unchanged, valid JS), refuses uncommitted changes in `localinfra-health/`
+or a change to what umbrelOS installs (`server.mjs.template`, `docker-compose.yml`,
+`umbrel-app.yml`, `icon.svg`) without a version bump (changes to `src/` or the tests alone need
+none), shows
 the commits and pushes `main` once you confirm. umbrelOS checks community stores every 5
 minutes; then open the app in the App Store and click **Update**. If a widget changed its
 format, reload the Umbrel page once: the dashboard keeps the last widget data in memory.
@@ -560,7 +583,7 @@ format, reload the Umbrel page once: the dashboard keeps the last widget data in
 Why the server is a `.template`: umbrelOS app updates only copy `docker-compose.yml`,
 `*.template`, `exports.sh`, `torrc`, `hooks` and `umbrel-app.yml`. Templates are rendered
 with `envsubst` on install and update, so `server.mjs.template` must not contain a
-dollar sign (no template literals); the check script enforces this. Any other file in
+dollar sign (no template literals): neither may any file in `src/`, and the build refuses one. Any other file in
 the app folder is only copied on a fresh install.
 
 ## 7. Local development on the Mac

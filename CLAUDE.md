@@ -3,7 +3,7 @@
 Shared services for every app on the Pi, plus the www.khoe.dev landing page (`home/`) and the
 "Container Health" umbrelOS app (`localinfra-health/`). Workspace rules (branching, `DOCKER_CONTEXT`, security, service list):
 `../CLAUDE.md`. Full docs: `README.md` (setup, backups, LLM gateway `llm/server.mjs`, widget) and
-`DEPLOYING-APPS.md` (how any app is deployed).
+`DEPLOYING-APPS.md` (how any app is deployed). Domain words: `GLOSSARY.md`.
 
 ## Commands
 
@@ -20,6 +20,8 @@ scripts/provision-app.sh <app_name> <path/to/app> [--no-redis] [--s3] [--llm] [-
 scripts/new-project.sh <name>        # provision only, prints the env
 scripts/bootstrap-pi.sh              # first deploy from the Mac
 scripts/check-health-app.sh          # before releasing the Container Health app
+node scripts/build-health.mjs        # after editing localinfra-health/src: rebuilds server.mjs.template (commit both)
+node --test localinfra-health/test.mjs
 ```
 
 ## Rules to keep

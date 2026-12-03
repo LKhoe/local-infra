@@ -1,0 +1,1 @@
+{"job":"postgres","ok":true,"started":1796281200,"finished":1796281232,"error":"","set":"daily/2026-12-03_0400","bytes":3145728,"files":[{"name":"globals.sql","bytes":4096},{"name":"my_recipes.dump","bytes":2097152},{"name":"sports_cal.dump","bytes":1044480}],"schedule":"0 4 * * *","keepDays":7,"keepMonths":6,"daily":7,"monthly":3}

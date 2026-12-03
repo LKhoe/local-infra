@@ -42,8 +42,10 @@ if [[ "${1:-}" == "--health" ]]; then
 
   live=$(app_version "origin/main:$HEALTH_DIR/umbrel-app.yml")
   next=$(app_version "HEAD:$HEALTH_DIR/umbrel-app.yml")
-  if [[ -n "$(git diff --name-only origin/main HEAD -- "$HEALTH_DIR")" && "$live" == "$next" ]]; then
-    die "$HEALTH_DIR/ changed but its version is still $next: bump 'version' in $HEALTH_DIR/umbrel-app.yml (else Umbrel offers no update)."
+  # Only what umbrelOS installs needs a new version; src/ and the tests don't ship
+  shipped=("$HEALTH_DIR"/{server.mjs.template,docker-compose.yml,umbrel-app.yml,icon.svg})
+  if [[ -n "$(git diff --name-only origin/main HEAD -- "${shipped[@]}")" && "$live" == "$next" ]]; then
+    die "$HEALTH_DIR/ changed what umbrelOS installs but its version is still $next: bump 'version' in $HEALTH_DIR/umbrel-app.yml (else Umbrel offers no update)."
   fi
 
   echo "Container Health: ${live:-new} -> $next. Commits to push:"

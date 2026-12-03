@@ -67,6 +67,10 @@ RUN chown nextjs:nodejs .next
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# Only if the app has a localinfra.json (its integrations, for the Container Health page): next to
+# package.json, in the working dir, where Container Health reads it
+# COPY --chown=nextjs:nodejs localinfra.json ./
+
 # Only if the app uses sharp (next/image, uploads) and the standalone output lacks it. Check in the
 # builder: `ls .next/standalone/node_modules/sharp .next/standalone/node_modules/@img`; when both
 # exist (usual with Next 15+), leave this commented. The builder runs the same Alpine image and
