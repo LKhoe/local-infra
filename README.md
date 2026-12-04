@@ -3,6 +3,15 @@
 Shared data services for every project hosted on the Raspberry Pi (umbrelOS 2), plus a
 small umbrelOS app that shows whether your containers are healthy.
 
+**Container Health** — the status page ([section 6](#6-container-health-widget-umbrelos)): totals, the
+update banner, which app uses which shared service, and every container with its memory:
+
+![Container Health](docs/screenshots/container-health.jpg)
+
+**www.khoe.dev** — the landing page with one card per app ([Home page](#home-page-wwwkhoedev)):
+
+![www.khoe.dev](docs/screenshots/home-page.jpg)
+
 | Service | Container | Network | Isolation per project |
 |---|---|---|---|
 | PostgreSQL 18 | `localinfra-postgres` | `localinfra_postgres` | own role + own database; other roles can't even connect |
@@ -466,6 +475,11 @@ A static landing page with one card per app (pt-BR, dark theme, glass cards; `fx
 This repo is also an umbrelOS community app store with one app, **Container Health**:
 a status page (the app's *Open* button, behind the Umbrel login) and three home-screen
 widgets.
+
+![Container Health: integrations and guides](docs/screenshots/container-health-integrations.jpg)
+
+The screenshots come from the real page served against the fake Docker API of the tests
+(`fake-docker.mjs`) with the Pi's containers, so the numbers are made up.
 
 The status page refreshes every 15 seconds (only while it's visible) and shows:
 
