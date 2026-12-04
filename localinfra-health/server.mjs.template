@@ -1684,7 +1684,7 @@ function backupCard(j, container) {
 
   return (
     '<section class="bk glass" style="--c: var(--' + j.c + ')"><div class="bk-h"><span class="dot st-' + j.state + '"></span>' +
-    '<span class="gi">' + mark(j.key) + "</span><b>" + escape(j.label) + "</b>" +
+    '<span class="gi">' + mark(j.c) + "</span><b>" + escape(j.label) + "</b>" +
     '<span class="n">' + escape(schedule(info && info.schedule)) + "</span></div>" +
     '<p class="what">' + escape(j.what) + "</p>" +
     '<dl class="kv">' + rows.map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("") + "</dl>" + list + foot + "</section>"

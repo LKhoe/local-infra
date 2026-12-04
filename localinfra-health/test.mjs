@@ -14,6 +14,7 @@ import { BACKUP_JOBS, BACKUP_STALE_MS, jobState, stampMs } from "./src/backups.m
 import { iconCandidates } from "./src/icons.mjs";
 import { parseManifest, createManifests, COLORS, GUIDES } from "./src/manifest.mjs";
 import { STYLE } from "./src/page/style.mjs";
+import { ICONS, BRANDS } from "./src/page/html.mjs";
 import { guides } from "./src/page/guides.mjs";
 import { createHealth } from "./src/server.mjs";
 import { build, ORDER } from "../scripts/build-health.mjs";
@@ -146,6 +147,12 @@ test("backup status: the old last_success stamp alone still counts; nothing at a
 });
 
 // ---------------------------------------------------------------- icons
+
+test("backup jobs: each card has an icon and a colour", () => {
+  for (const j of BACKUP_JOBS) {
+    assert.ok(Object.hasOwn(ICONS, j.c) || Object.hasOwn(BRANDS, j.c), j.key + " has no icon");
+  }
+});
 
 test("iconCandidates: SVG first, then a 32-256 px bitmap, apple-touch, .ico; only http(s)", () => {
   const html =
