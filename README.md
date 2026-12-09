@@ -263,8 +263,8 @@ for a tier, never for a model:
 | `model` | For | Models (tried in order, `LLM_*_MODELS` in `.env`) | Cost |
 |---|---|---|---|
 | `simple` | titles, translations, short rewrites | free OpenRouter models (`google/gemma-4-31b-it:free`, `openrouter/free`), then the **local model** (`gemma3:1b` on the Pi) when they fail or are rate-limited | free, no limit |
-| `medium` | extraction, structured JSON, tool use | `anthropic/claude-haiku-5.5`, `openai/gpt-6-luna` | ~$0.10 / $0.50 per M tokens in / out |
-| `hard` | reasoning, long or tricky answers | `anthropic/claude-sonnet-5.5`, `openai/gpt-6.1-sol` | ~$2 / $10 per M tokens |
+| `medium` | extraction, structured JSON, tool use | `deepseek/deepseek-v4.1-flash-1017`, `qwen/qwen4-35b-a3b` | ~$0.02 / $0.20 per M tokens in / out |
+| `hard` | reasoning, long or tricky answers | `deepseek/deepseek-v4-pro`, `mistralai/mistral-large-4-0` | ~$0.90 / $1.50 per M tokens |
 
 ```ts
 const res = await fetch(`${process.env.LLM_BASE_URL}/chat/completions`, {
