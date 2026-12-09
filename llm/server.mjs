@@ -35,8 +35,8 @@ export function configFromEnv(env = process.env) {
     openrouterKey: env.OPENROUTER_API_KEY || "",
     tiers: {
       simple: list(env.LLM_SIMPLE_MODELS, "google/gemma-4-31b-it:free,openrouter/free"),
-      medium: list(env.LLM_MEDIUM_MODELS, "anthropic/claude-haiku-5.5,openai/gpt-6-luna"),
-      hard: list(env.LLM_HARD_MODELS, "anthropic/claude-sonnet-5.5,openai/gpt-6.1-sol"),
+      medium: list(env.LLM_MEDIUM_MODELS, "deepseek/deepseek-v4.1-flash-1017,qwen/qwen4-35b-a3b"),
+      hard: list(env.LLM_HARD_MODELS, "deepseek/deepseek-v4-pro,mistralai/mistral-large-4-0"),
     },
     // Ollama in the same container (llm/start.sh). Empty = no local fallback.
     localUrl: (env.LLM_LOCAL_URL ?? "http://127.0.0.1:11434").replace(/\/$/, ""),

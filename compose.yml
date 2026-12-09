@@ -237,8 +237,8 @@ services:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       # Tiers: comma-separated, tried in order. simple may list free models only.
       LLM_SIMPLE_MODELS: ${LLM_SIMPLE_MODELS:-google/gemma-4-31b-it:free,openrouter/free}
-      LLM_MEDIUM_MODELS: ${LLM_MEDIUM_MODELS:-anthropic/claude-haiku-5.5,openai/gpt-6-luna}
-      LLM_HARD_MODELS: ${LLM_HARD_MODELS:-anthropic/claude-sonnet-5.5,openai/gpt-6.1-sol}
+      LLM_MEDIUM_MODELS: ${LLM_MEDIUM_MODELS:-deepseek/deepseek-v4.1-flash-1017,qwen/qwen4-35b-a3b}
+      LLM_HARD_MODELS: ${LLM_HARD_MODELS:-deepseek/deepseek-v4-pro,mistralai/mistral-large-4-0}
       # Per-app limits on paid calls (medium + hard); change one app with llm-admin limits
       LLM_DEFAULT_MONTHLY_USD: ${LLM_DEFAULT_MONTHLY_USD:-2}
       LLM_DEFAULT_DAILY_PAID_CALLS: ${LLM_DEFAULT_DAILY_PAID_CALLS:-200}
