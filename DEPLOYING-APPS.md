@@ -50,7 +50,8 @@ What every app needs before it can be deployed. The templates in
 | 3003 | brain-gym |
 | 3004 | doc-reader |
 | 3005 | wfc-castle (Arcano; not on the tunnel yet) |
-| 3006 | *next free* |
+| 3006 | premoldados-3d (static page; not on the tunnel yet) |
+| 3007 | *next free* |
 
 Add the app here when you pick its port. Host ports are bound to the Pi's loopback
 (`127.0.0.1`), so they are not reachable from the LAN: use them from the Pi itself or an SSH
