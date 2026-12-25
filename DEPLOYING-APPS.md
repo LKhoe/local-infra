@@ -50,7 +50,7 @@ What every app needs before it can be deployed. The templates in
 | 3003 | brain-gym |
 | 3004 | doc-reader |
 | 3005 | wfc-castle (Arcano; not on the tunnel yet) |
-| 3006 | premosul-site (static page; not on the tunnel yet) |
+| 3006 | premosul-site |
 | 3007 | mare-mansa (static page; not on the tunnel yet) |
 | 3008 | for-fun (static page; not on the tunnel yet) |
 | 3009 | *next free* |
