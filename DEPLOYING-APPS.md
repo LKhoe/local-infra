@@ -52,7 +52,7 @@ What every app needs before it can be deployed. The templates in
 | 3005 | wfc-castle (Arcano; not on the tunnel yet) |
 | 3006 | premosul-site |
 | 3007 | mare-mansa (static page; not on the tunnel yet) |
-| 3008 | for-fun (static page; not on the tunnel yet) |
+| 3008 | for-fun |
 | 3009 | *next free* |
 
 Add the app here when you pick its port. Host ports are bound to the Pi's loopback
