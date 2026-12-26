@@ -12,7 +12,7 @@ import { createMetrics } from "./metrics.mjs";
 import { createSpeedTest } from "./speedtest.mjs";
 import { GLOBE, createSiteIcons } from "./icons.mjs";
 import { createManifests } from "./manifest.mjs";
-import { publicUrl, FAVICON } from "./page/html.mjs";
+import { publicUrl, iconVersion, FAVICON } from "./page/html.mjs";
 import { liveHtml, dockerDown } from "./page/live.mjs";
 import { speedBody } from "./page/speed.mjs";
 import { statusPage } from "./page/status.mjs";
@@ -58,11 +58,11 @@ export function createHealth(config) {
   async function siteIconFor(name) {
     const c = (await snapshot()).containers.find((x) => x.name === name);
     const pageUrl = c && c.url && publicUrl(c.url);
-    const icon = pageUrl ? await siteIcon(pageUrl) : null;
+    const icon = pageUrl ? await siteIcon(pageUrl, iconVersion(c)) : null;
     // The icon comes from the app; never let it act as a page on this origin
     const headers = { "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox" };
     return icon?.body
-      ? { type: icon.type, body: icon.body, cache: "private, max-age=3600", headers }
+      ? { type: icon.type, body: icon.body, cache: icon.old ? "private, max-age=300" : "private, max-age=3600", headers }
       : { type: "image/svg+xml", body: GLOBE, cache: "private, max-age=300", headers };
   }
 

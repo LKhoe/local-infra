@@ -39,12 +39,16 @@ export const appLink = (c, cls) => {
     : "";
 };
 
+// A new container (a deploy) may come with a new icon: the version makes the server and the browser
+// ask again instead of showing the one they keep
+export const iconVersion = (c) => c.id.slice(0, 12);
+
 // The app's own icon (see siteIconFor), linking to its public address
 export const appIcon = (c) => {
   const href = c.url && publicUrl(c.url);
   return href
     ? '<a class="fav" href="' + escape(href) + '" target="_blank" rel="noopener noreferrer" title="Open ' + escape(href) + '">' +
-        '<img src="site-icon?app=' + escape(encodeURIComponent(c.name)) + '" alt="" width="20" height="20"></a>'
+        '<img src="site-icon?app=' + escape(encodeURIComponent(c.name) + "&v=" + iconVersion(c)) + '" alt="" width="20" height="20"></a>'
     : "";
 };
 

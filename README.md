@@ -493,7 +493,8 @@ The status page refreshes every 15 seconds (only while it's visible) and shows:
   links. When an app has the label `localinfra.url=https://...` (the app template sets it from
   `NEXT_PUBLIC_APP_URL`), the map shows the app's own icon, linking to that address. The server
   reads the icon from the app's `<link rel="icon">` (SVG first, then a small PNG, then
-  `/favicon.ico`), keeps it for 12 hours, and shows a globe while the app can't be reached.
+  `/favicon.ico`), keeps it for 12 hours or until the app's container is replaced (a deploy), and
+  shows a globe while the app can't be reached.
 - **Projects**: every container with its status, resources, public address and memory
   (used / limit), local-infra included.
 - **Metrics**: for each app that sends them (section 4, [Metrics](#metrics)), the views, the

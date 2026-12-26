@@ -11,7 +11,7 @@ import { snapshotOf, classify } from "./src/containers.mjs";
 import { imageTag, createVersions } from "./src/versions.mjs";
 import { releaseParts, isNewer } from "./src/updates.mjs";
 import { BACKUP_JOBS, BACKUP_STALE_MS, jobState, stampMs } from "./src/backups.mjs";
-import { iconCandidates } from "./src/icons.mjs";
+import { iconCandidates, createSiteIcons } from "./src/icons.mjs";
 import { parseManifest, createManifests, COLORS, GUIDES } from "./src/manifest.mjs";
 import { STYLE } from "./src/page/style.mjs";
 import { ICONS, BRANDS } from "./src/page/html.mjs";
@@ -166,6 +166,37 @@ test("iconCandidates: SVG first, then a 32-256 px bitmap, apple-touch, .ico; onl
     "https://app.example.com/apple.png",
     "https://app.example.com/favicon.ico",
   ]);
+});
+
+test("siteIcon: kept until the app is deployed again, asking past the caches on the way", async (t) => {
+  let icon = "old";
+  let up = true;
+  const asked = [];
+  const app = http.createServer((req, res) => {
+    asked.push(req.url);
+    if (!up) return res.writeHead(502).end();
+    if (req.url === "/") return res.writeHead(200, { "content-type": "text/html" }).end('<link rel="icon" href="/favicon.png">');
+    res.writeHead(200, { "content-type": "image/png" }).end(icon);
+  });
+  await new Promise((resolve) => app.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((resolve) => app.close(resolve)));
+  const page = "http://127.0.0.1:" + app.address().port + "/";
+  const siteIcon = createSiteIcons();
+  const text = async (version) => String((await siteIcon(page, version)).body);
+
+  assert.deepEqual(await Promise.all([text("a"), text("a")]), ["old", "old"]);
+  icon = "new";
+  assert.equal(await text("a"), "old");
+  assert.deepEqual(asked, ["/", "/favicon.png?v=a"]);
+  assert.equal(await text("b"), "new");
+  assert.deepEqual(asked.slice(2), ["/", "/favicon.png?v=b"]);
+
+  // Still starting after a deploy: the icon it had, marked so that nobody keeps it for long
+  up = false;
+  const starting = await siteIcon(page, "c");
+  assert.deepEqual([String(starting.body), starting.old], ["new", true]);
+  // Never had one: no body, the page shows the globe
+  assert.equal((await createSiteIcons()(page, "a")).body, undefined);
 });
 
 // ---------------------------------------------------------------- app manifest

@@ -1,6 +1,7 @@
 // The resource map shows each app's own icon. Apps declare it in different places
 // (<link rel="icon"> with an .svg, a .png, a 1024px .ico...), so the server reads the
-// app's page once, picks the best one, and keeps it in memory. Only addresses from the
+// app's page once, picks the best one, and keeps it in memory until the app's container is
+// replaced (a deploy may bring a new icon) or the time below is up. Only addresses from the
 // localinfra.url label are ever fetched.
 
 // App icons (fetched from each app's public address) are kept this long
@@ -58,7 +59,9 @@ async function download(url) {
   return body.length && body.length <= SITE_ICON_MAX_BYTES ? { type, body } : null;
 }
 
-async function resolveIcon(page) {
+// The version goes in the icon's address, so a cache on the way (Cloudflare) can't answer with the
+// icon from before the deploy
+async function resolveIcon(page, version) {
   let html = "";
   let base = page;
   try {
@@ -70,7 +73,9 @@ async function resolveIcon(page) {
   }
   for (const url of iconCandidates(html, base)) {
     try {
-      const icon = await download(url);
+      const fresh = new URL(url);
+      if (version) fresh.searchParams.set("v", version);
+      const icon = await download(fresh.href);
       if (icon) return icon;
     } catch {
       // next candidate
@@ -79,21 +84,28 @@ async function resolveIcon(page) {
   return null;
 }
 
-// siteIcon(page address) -> Promise of { at, type, body } (no body = no usable icon)
+// siteIcon(page address, version) -> Promise of { until, version, type, body, old } (no body = no
+// usable icon). version: anything that changes when the app is deployed. old: the app didn't answer
+// (it may still be starting), so this is the icon it had before.
 export function createSiteIcons() {
-  // page address -> { at, type, body } or { pending }
+  // page address -> what siteIcon resolves to, or { version, pending }
   const siteIcons = new Map();
 
-  return function siteIcon(page) {
+  return function siteIcon(page, version = "") {
     const hit = siteIcons.get(page);
-    if (hit?.pending) return hit.pending;
-    if (hit && Date.now() - hit.at < (hit.body ? SITE_ICON_TTL_MS : SITE_ICON_RETRY_MS)) return Promise.resolve(hit);
-    const pending = resolveIcon(page).then((icon) => {
-      const entry = { at: Date.now(), ...icon };
-      siteIcons.set(page, entry);
+    if (hit?.version === version) {
+      if (hit.pending) return hit.pending;
+      if (Date.now() < hit.until) return Promise.resolve(hit);
+    }
+    const before = hit?.pending ? hit.before : hit;
+    const pending = resolveIcon(page, version).then((icon) => {
+      const entry = icon
+        ? { until: Date.now() + SITE_ICON_TTL_MS, version, ...icon }
+        : { until: Date.now() + SITE_ICON_RETRY_MS, version, ...(before?.body && { type: before.type, body: before.body, old: true }) };
+      if (siteIcons.get(page)?.pending === pending) siteIcons.set(page, entry);
       return entry;
     });
-    siteIcons.set(page, { pending });
+    siteIcons.set(page, { version, pending, before });
     return pending;
   };
 }
